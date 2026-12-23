@@ -32,7 +32,7 @@ spec:
             desiredObj.status.updatedNumberScheduled = 0
             desiredObj.status.numberAvailable = 0
             desiredObj.status.numberUnavailable = 0
-            desiredObj.status.daemonSetHash = 0
+            desiredObj.status.daemonSetHash = ''
             return desiredObj
           end
 
@@ -45,7 +45,7 @@ spec:
           local updatedNumberScheduled = 0
           local numberAvailable = 0
           local numberUnavailable = 0
-          local daemonSetHash = 0
+          local daemonSetHash = ''
 
           -- Count all members that their status is updated to the latest generation
           local observedResourceTemplateGenerationCount = 0

@@ -174,7 +174,7 @@ output:
       updatedNumberScheduled: 0
       numberAvailable: 0
       numberUnavailable: 0
-      daemonSetHash: 0
+      daemonSetHash: ''
 
 ---
 name: "DaemonSet with all members updated to latest generation"
