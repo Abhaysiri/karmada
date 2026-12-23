@@ -49,3 +49,22 @@ observedObj:
 operation: InterpretDependency
 output:
   dependencies: []
+---
+name: "HelmRepository with all referenced Secrets and ConfigMaps"
+description: "Every reference is returned as a dependency"
+desiredObj:
+  apiVersion: source.toolkit.fluxcd.io/v1beta2
+  kind: HelmRepository
+  metadata:
+    name: all-references
+    namespace: default
+  spec:
+    certSecretRef:
+      name: certsecretref
+operation: InterpretDependency
+output:
+  dependencies:
+    - apiVersion: v1
+      kind: Secret
+      name: certsecretref
+      namespace: default

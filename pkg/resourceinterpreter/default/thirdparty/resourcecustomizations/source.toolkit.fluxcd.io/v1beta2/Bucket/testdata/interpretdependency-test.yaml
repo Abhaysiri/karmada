@@ -45,3 +45,28 @@ desiredObj:
 operation: InterpretDependency
 output:
   dependencies: []
+---
+name: "Bucket with all referenced Secrets and ConfigMaps"
+description: "Every reference is returned as a dependency"
+desiredObj:
+  apiVersion: source.toolkit.fluxcd.io/v1beta2
+  kind: Bucket
+  metadata:
+    name: all-references
+    namespace: default
+  spec:
+    certSecretRef:
+      name: certsecretref
+    proxySecretRef:
+      name: proxysecretref
+operation: InterpretDependency
+output:
+  dependencies:
+    - apiVersion: v1
+      kind: Secret
+      name: certsecretref
+      namespace: default
+    - apiVersion: v1
+      kind: Secret
+      name: proxysecretref
+      namespace: default

@@ -153,6 +153,12 @@ spec:
           if desiredObj.spec.secretRef ~= nil and desiredObj.spec.secretRef.name ~= '' then
             dependentSecrets[desiredObj.spec.secretRef.name] = true
           end
+          if desiredObj.spec.certSecretRef ~= nil and desiredObj.spec.certSecretRef.name ~= '' then
+            dependentSecrets[desiredObj.spec.certSecretRef.name] = true
+          end
+          if desiredObj.spec.proxySecretRef ~= nil and desiredObj.spec.proxySecretRef.name ~= '' then
+            dependentSecrets[desiredObj.spec.proxySecretRef.name] = true
+          end
           for key, value in pairs(dependentSecrets) do
             dependObj = {}
             dependObj.apiVersion = 'v1'

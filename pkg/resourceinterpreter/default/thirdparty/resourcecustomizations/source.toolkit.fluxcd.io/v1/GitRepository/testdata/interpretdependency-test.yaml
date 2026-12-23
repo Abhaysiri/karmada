@@ -148,3 +148,22 @@ output:
       name: shared-secret
       namespace: test-gitrepository
 
+---
+name: "GitRepository with all referenced Secrets and ConfigMaps"
+description: "Every reference is returned as a dependency"
+desiredObj:
+  apiVersion: source.toolkit.fluxcd.io/v1
+  kind: GitRepository
+  metadata:
+    name: all-references
+    namespace: default
+  spec:
+    proxySecretRef:
+      name: proxysecretref
+operation: InterpretDependency
+output:
+  dependencies:
+    - apiVersion: v1
+      kind: Secret
+      name: proxysecretref
+      namespace: default

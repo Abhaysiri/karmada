@@ -147,6 +147,7 @@ spec:
       luaScript: >
         function GetDependencies(desiredObj)
           dependentSecrets = {}
+          dependentConfigMaps = {}
           dependentSas = {}
           refs = {}
           local idx = 1
@@ -159,10 +160,33 @@ spec:
           if desiredObj.spec.serviceAccountName ~= nil and desiredObj.spec.serviceAccountName ~= '' then
             dependentSas[desiredObj.spec.serviceAccountName] = true
           end
+          if desiredObj.spec.kubeConfig ~= nil and desiredObj.spec.kubeConfig.configMapRef ~= nil and desiredObj.spec.kubeConfig.configMapRef.name ~= '' then
+            dependentConfigMaps[desiredObj.spec.kubeConfig.configMapRef.name] = true
+          end
+          if desiredObj.spec.postBuild ~= nil and desiredObj.spec.postBuild.substituteFrom ~= nil then
+            for _, ref in ipairs(desiredObj.spec.postBuild.substituteFrom) do
+              if ref.name ~= nil and ref.name ~= '' then
+                if ref.kind == 'Secret' then
+                  dependentSecrets[ref.name] = true
+                elseif ref.kind == 'ConfigMap' then
+                  dependentConfigMaps[ref.name] = true
+                end
+              end
+            end
+          end
           for key, value in pairs(dependentSecrets) do
             dependObj = {}
             dependObj.apiVersion = 'v1'
             dependObj.kind = 'Secret'
+            dependObj.name = key
+            dependObj.namespace = desiredObj.metadata.namespace
+            refs[idx] = dependObj
+            idx = idx + 1
+          end
+          for key, value in pairs(dependentConfigMaps) do
+            dependObj = {}
+            dependObj.apiVersion = 'v1'
+            dependObj.kind = 'ConfigMap'
             dependObj.name = key
             dependObj.namespace = desiredObj.metadata.namespace
             refs[idx] = dependObj

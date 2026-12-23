@@ -245,3 +245,37 @@ output:
       name: my-service-account
       namespace: test-kustomization
 
+---
+name: "Kustomization with all referenced Secrets and ConfigMaps"
+description: "Every reference is returned as a dependency"
+desiredObj:
+  apiVersion: kustomize.toolkit.fluxcd.io/v1
+  kind: Kustomization
+  metadata:
+    name: all-references
+    namespace: default
+  spec:
+    kubeConfig:
+      configMapRef:
+        name: kc
+    postBuild:
+      substituteFrom:
+        - kind: ConfigMap
+          name: vars
+        - kind: Secret
+          name: secvars
+operation: InterpretDependency
+output:
+  dependencies:
+    - apiVersion: v1
+      kind: ConfigMap
+      name: kc
+      namespace: default
+    - apiVersion: v1
+      kind: ConfigMap
+      name: vars
+      namespace: default
+    - apiVersion: v1
+      kind: Secret
+      name: secvars
+      namespace: default
