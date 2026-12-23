@@ -170,26 +170,6 @@ output:
         reason: RayClusterSuspending
         status: "False"
         type: RayClusterSuspending
-      - lastTransitionTime: "2025-09-21T03:56:30Z"
-        message: ""
-        reason: HeadPodRunningAndReady
-        status: "True"
-        type: HeadPodReady
-      - lastTransitionTime: "2025-09-21T03:56:50Z"
-        message: All Ray Pods are ready for the first time
-        reason: AllPodRunningAndReadyFirstTime
-        status: "True"
-        type: RayClusterProvisioned
-      - lastTransitionTime: "2025-09-21T03:54:50Z"
-        message: ""
-        reason: RayClusterSuspended
-        status: "False"
-        type: RayClusterSuspended
-      - lastTransitionTime: "2025-09-21T03:54:50Z"
-        message: ""
-        reason: RayClusterSuspending
-        status: "False"
-        type: RayClusterSuspending
       readyWorkerReplicas: 4
       availableWorkerReplicas: 3
       maxWorkerReplicas: 15
@@ -434,16 +414,6 @@ output:
         reason: HeadPodRunningAndReady
         status: "True"
         type: HeadPodReady
-      - lastTransitionTime: "2025-09-23T12:05:00Z"
-        message: All Ray Pods are ready
-        reason: AllPodRunningAndReady
-        status: "True"
-        type: RayClusterProvisioned
-      - lastTransitionTime: "2025-09-23T12:00:30Z"
-        message: ""
-        reason: HeadPodRunningAndReady
-        status: "True"
-        type: HeadPodReady
       - lastTransitionTime: "2025-09-23T12:03:00Z"
         message: Some Ray Pods are not ready
         reason: SomePodNotReady
@@ -595,16 +565,6 @@ output:
         reason: AllPodRunningAndReady
         status: "True"
         type: RayClusterProvisioned
-      - lastTransitionTime: "2025-10-01T10:00:00Z"
-        message: ""
-        reason: HeadPodRunningAndReady
-        status: "True"
-        type: HeadPodReady
-      - lastTransitionTime: "2025-10-01T10:01:00Z"
-        message: All Ray Pods are ready
-        reason: AllPodRunningAndReady
-        status: "True"
-        type: RayClusterProvisioned
       readyWorkerReplicas: 3
       availableWorkerReplicas: 3
       maxWorkerReplicas: 0
@@ -627,3 +587,83 @@ output:
         serviceIP: 10.96.0.10
         serviceName: resource-units-cluster-head-svc
       state: ready
+---
+name: "RayCluster conditions differ between clusters"
+description: "Conditions are merged by type and report the worst state"
+desiredObj:
+  apiVersion: ray.io/v1
+  kind: RayCluster
+  metadata:
+    name: mixed-conditions
+    namespace: default
+statusItems:
+  - clusterName: member1
+    status:
+      conditions:
+      - type: HeadPodReady
+        status: "True"
+        reason: r
+        message: ""
+        lastTransitionTime: "2026-01-01T00:00:00Z"
+      - type: RayClusterProvisioned
+        status: "True"
+        reason: r
+        message: ""
+        lastTransitionTime: "2026-01-01T00:00:00Z"
+      - type: RayClusterReplicaFailure
+        status: "False"
+        reason: r
+        message: ""
+        lastTransitionTime: "2026-01-01T00:00:00Z"
+  - clusterName: member2
+    status:
+      conditions:
+      - type: HeadPodReady
+        status: "False"
+        reason: r
+        message: ""
+        lastTransitionTime: "2026-01-02T00:00:00Z"
+      - type: RayClusterProvisioned
+        status: "True"
+        reason: r
+        message: ""
+        lastTransitionTime: "2026-01-02T00:00:00Z"
+      - type: RayClusterReplicaFailure
+        status: "True"
+        reason: r
+        message: ""
+        lastTransitionTime: "2026-01-02T00:00:00Z"
+operation: AggregateStatus
+output:
+  aggregatedStatus:
+    apiVersion: ray.io/v1
+    kind: RayCluster
+    metadata:
+      name: mixed-conditions
+      namespace: default
+    status:
+      conditions:
+      - type: HeadPodReady
+        status: "False"
+        reason: r
+        message: ""
+        lastTransitionTime: "2026-01-02T00:00:00Z"
+      - type: RayClusterProvisioned
+        status: "True"
+        reason: r
+        message: ""
+        lastTransitionTime: "2026-01-01T00:00:00Z"
+      - type: RayClusterReplicaFailure
+        status: "True"
+        reason: r
+        message: ""
+        lastTransitionTime: "2026-01-02T00:00:00Z"
+      readyWorkerReplicas: 0
+      availableWorkerReplicas: 0
+      maxWorkerReplicas: 0
+      minWorkerReplicas: 0
+      desiredWorkerReplicas: 0
+      desiredCPU: "0"
+      desiredGPU: "0"
+      desiredMemory: "0"
+      desiredTPU: "0"

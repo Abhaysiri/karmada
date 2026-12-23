@@ -97,6 +97,7 @@ spec:
 
           -- Initialize aggregated values
           local conditions = {}
+          local conditionIndex = {}
           local readyWorkerReplicas = 0
           local availableWorkerReplicas = 0
           local maxWorkerReplicas = 0
@@ -116,10 +117,21 @@ spec:
           for i = 1, #statusItems do
             local currentStatus = statusItems[i].status
             if currentStatus ~= nil then
-              -- Merge conditions from all clusters
+              -- Merge conditions from all clusters, keeping one per type.
+              -- A failure or suspension in progress is reported if any cluster has it,
+              -- the other types are only "True" when they are "True" in every cluster.
               if currentStatus.conditions ~= nil then
                 for _, condition in ipairs(currentStatus.conditions) do
-                  table.insert(conditions, condition)
+                  local index = conditionIndex[condition.type]
+                  if index == nil then
+                    table.insert(conditions, condition)
+                    conditionIndex[condition.type] = #conditions
+                  else
+                    local anyTrue = condition.type == "RayClusterReplicaFailure" or condition.type == "RayClusterSuspending"
+                    if (conditions[index].status == "True") ~= anyTrue and (condition.status == "True") == anyTrue then
+                      conditions[index] = condition
+                    end
+                  end
                 end
               end
 
