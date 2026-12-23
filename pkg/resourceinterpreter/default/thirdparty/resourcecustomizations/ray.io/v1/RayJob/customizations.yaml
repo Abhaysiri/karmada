@@ -43,7 +43,18 @@ spec:
               if isempty(name) then
                 name = "worker-" .. tostring(i)
               end
-              local replicas = workerGroup.replicas or 0
+              -- Same as GetWorkerGroupDesiredReplicas in KubeRay
+              local replicas = 0
+              if not workerGroup.suspend then
+                local minReplicas = workerGroup.minReplicas or 0
+                replicas = workerGroup.replicas or minReplicas
+                if replicas < minReplicas then
+                  replicas = minReplicas
+                elseif workerGroup.maxReplicas ~= nil and replicas > workerGroup.maxReplicas then
+                  replicas = workerGroup.maxReplicas
+                end
+                replicas = replicas * (workerGroup.numOfHosts or 1)
+              end
               local requires = nil
               if workerGroup.template ~= nil then
                 requires = kube.accuratePodRequirements(workerGroup.template)

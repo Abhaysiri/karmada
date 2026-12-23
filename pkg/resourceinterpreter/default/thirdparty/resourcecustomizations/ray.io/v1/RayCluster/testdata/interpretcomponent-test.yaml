@@ -262,3 +262,29 @@ output:
         resourceRequest:
           "cpu": "500m"
           "memory": "1Gi"
+---
+name: "RayCluster worker replicas follow numOfHosts, minReplicas, maxReplicas and suspend"
+description: "Worker replicas match the number of pods KubeRay wants"
+desiredObj:
+  apiVersion: ray.io/v1
+  kind: RayCluster
+  metadata:
+    name: worker-replicas
+    namespace: default
+  spec:
+    workerGroupSpecs:
+      - {groupName: tpu, replicas: 2, numOfHosts: 4}
+      - {groupName: minonly, minReplicas: 3}
+      - {groupName: capped, replicas: 9, maxReplicas: 5}
+      - {groupName: suspended, replicas: 5, suspend: true}
+operation: InterpretComponent
+output:
+  components:
+    - name: tpu
+      replicas: 8
+    - name: minonly
+      replicas: 3
+    - name: capped
+      replicas: 5
+    - name: suspended
+      replicas: 0
