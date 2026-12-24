@@ -41,8 +41,10 @@ spec:
             if statusItems[i].status ~= nil and statusItems[i].status.autogen ~= nil then
               desiredObj.status.autogen = statusItems[i].status.autogen
             end
-            if statusItems[i].status ~= nil and statusItems[i].status.ready ~= nil then
-              desiredObj.status.ready = statusItems[i].status.ready
+            if statusItems[i].status == nil or statusItems[i].status.ready == false then
+              desiredObj.status.ready = false
+            elseif statusItems[i].status.ready == true and desiredObj.status.ready == nil then
+              desiredObj.status.ready = true
             end                        
             if statusItems[i].status ~= nil and statusItems[i].status.rulecount ~= nil then
               rulecount.validate = rulecount.validate + statusItems[i].status.rulecount.validate
