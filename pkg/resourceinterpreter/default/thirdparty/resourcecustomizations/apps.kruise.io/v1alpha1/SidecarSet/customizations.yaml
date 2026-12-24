@@ -90,9 +90,10 @@ spec:
           end
 
           -- Check for references in containers
-          if desiredObj.spec.containers then
-            for i = 1, #desiredObj.spec.containers do
-              local container = desiredObj.spec.containers[i]
+          for _, field in ipairs({"containers", "initContainers"}) do
+            local containers = desiredObj.spec[field] or {}
+            for i = 1, #containers do
+              local container = containers[i]
               
               -- Check environment variables
               if container.env then

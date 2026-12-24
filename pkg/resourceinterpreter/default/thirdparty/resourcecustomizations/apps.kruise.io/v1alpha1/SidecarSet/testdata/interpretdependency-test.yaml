@@ -99,3 +99,26 @@ desiredObj:
 operation: InterpretDependency
 output:
   dependencies: []
+---
+name: "SidecarSet with initContainers dependency"
+description: "InterpretDependency should return dependencies from initContainers"
+desiredObj:
+  apiVersion: apps.kruise.io/v1alpha1
+  kind: SidecarSet
+  metadata:
+    name: sample-sidecarset
+    namespace: test-sidecarset
+  spec:
+    initContainers:
+      - name: native-sidecar
+        image: busybox
+        envFrom:
+          - configMapRef:
+              name: init-config
+operation: InterpretDependency
+output:
+  dependencies:
+    - apiVersion: v1
+      kind: ConfigMap
+      name: init-config
+      namespace: test-sidecarset
